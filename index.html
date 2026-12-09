@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闲暇的必需 · AI时代教育的重新发现</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1c1410;
+    --ink-light: #4a3f35;
+    --paper: #faf6ef;
+    --paper-warm: #f5ede0;
+    --rust: #b05a2a;
+    --rust-light: #d4845a;
+    --sage: #7a8c6e;
+    --sage-light: #a8b89a;
+    --gold: #c49a3c;
+    --gold-light: #e8c878;
+    --blush: #d4967a;
+    --line: rgba(28,20,16,0.12);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    line-height: 1.9;
+    overflow-x: hidden;
+  }
+
+  /* 纹理背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  /* Cover */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 60px 40px 50px;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 80%, rgba(176,90,42,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 85% 10%, rgba(122,140,110,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(196,154,60,0.08) 0%, transparent 70%);
+  }
+
+  .cover-deco {
+    position: absolute;
+    top: 0; right: 0;
+    width: 45%;
+    height: 100%;
+    opacity: 0.06;
+    background: repeating-linear-gradient(
+      -45deg,
+      #fff 0px,
+      #fff 1px,
+      transparent 1px,
+      transparent 20px
+    );
+  }
+
+  .cover-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cover-circle:nth-child(1) { width: 500px; height: 500px; top: -150px; right: -100px; }
+  .cover-circle:nth-child(2) { width: 300px; height: 300px; bottom: 100px; right: 150px; border-color: rgba(196,154,60,0.15); }
+  .cover-circle:nth-child(3) { width: 180px; height: 180px; top: 40%; left: 5%; border-color: rgba(122,140,110,0.2); }
+
+  .cover-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 800px;
+  }
+
+  .cover-label {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .cover-title {
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 300;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .cover-title em {
+    font-style: normal;
+    color: var(--gold-light);
+    display: block;
+  }
+
+  .cover-subtitle {
+    font-size: clamp(15px, 2.5vw, 20px);
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    margin-top: 16px;
+    margin-bottom: 50px;
+    max-width: 560px;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .cover-line {
+    width: 60px;
+    height: 2px;
+    background: var(--rust-light);
+    margin-bottom: 50px;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .cover-quote {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    max-width: 440px;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+
+  .cover-footer {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 0;
+    animation: fadeIn 1s 1.5s forwards;
+  }
+
+  .cover-nav {
+    display: flex;
+    gap: 28px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.3);
+  }
+
+  .cover-scroll {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.2em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* Main content */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 80px 40px 120px;
+  }
+
+  /* Pull quote / opener */
+  .opener {
+    margin-bottom: 80px;
+    padding: 50px 0;
+    border-top: 2px solid var(--rust);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+
+  .opener::before {
+    content: '\201C';
+    font-family: 'Playfair Display', serif;
+    font-size: 120px;
+    color: var(--rust);
+    opacity: 0.15;
+    position: absolute;
+    top: -10px;
+    left: -20px;
+    line-height: 1;
+  }
+
+  .opener p {
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+
+  .opener em {
+    font-style: normal;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 72px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    color: var(--rust);
+    opacity: 0.2;
+    line-height: 1;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: clamp(18px, 2.5vw, 23px);
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .section-title span {
+    display: block;
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    color: var(--rust-light);
+    letter-spacing: 0.3em;
+    margin-bottom: 4px;
+  }
+
+  .section p {
+    font-size: 16px;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+    line-height: 1.95;
+  }
+
+  .section p:last-child { margin-bottom: 0; }
+
+  /* Highlight box */
+  .highlight {
+    background: var(--paper-warm);
+    border-left: 3px solid var(--rust);
+    padding: 24px 28px;
+    margin: 32px 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .highlight p {
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 0;
+    font-style: italic;
+  }
+
+  /* Quality grid / Seed types */
+  .qualities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .quality-card {
+    padding: 24px 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  }
+
+  .quality-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(28,20,16,0.08);
+    border-color: var(--rust-light);
+  }
+
+  .quality-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .quality-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .quality-desc {
+    font-size: 12px;
+    font-family: 'Noto Sans SC', sans-serif;
+    color: var(--ink-light);
+    line-height: 1.6;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    margin: 48px -20px;
+    padding: 40px 40px;
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pull-quote::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(176,90,42,0.3), transparent 60%);
+  }
+
+  .pull-quote p {
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 300;
+    line-height: 1.75;
+    color: rgba(255,255,255,0.9);
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0;
+  }
+
+  .pull-quote em {
+    font-style: normal;
+    color: var(--gold-light);
+  }
+
+  /* Special Dark section */
+  .alaya-section {
+    background: linear-gradient(135deg, #1c1410 0%, #2d2018 100%);
+    color: #fff;
+    padding: 48px 40px;
+    margin: 48px -20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .alaya-section::after {
+    content: 'Scholē';
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    color: rgba(255,255,255,0.03);
+    pointer-events: none;
+    letter-spacing: 0.05em;
+  }
+
+  .alaya-section .section-title {
+    color: #fff;
+  }
+
+  .alaya-section .section-title span {
+    color: var(--blush);
+  }
+
+  .alaya-section p {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .alaya-section .section-num {
+    color: var(--blush);
+    opacity: 0.4;
+  }
+
+  .alaya-cards {
+    display: grid;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .alaya-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .alaya-card-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .alaya-card-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 4px;
+    font-family: 'Noto Serif SC', serif;
+  }
+
+  .alaya-card-text {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+  }
+
+  /* Closing */
+  .closing {
+    margin-top: 80px;
+    padding-top: 60px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .closing-ornament {
+    font-size: 32px;
+    margin-bottom: 28px;
+    display: block;
+    opacity: 0.4;
+  }
+
+  .closing-text {
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--ink);
+    max-width: 560px;
+    margin: 0 auto 32px;
+  }
+
+  .closing-text em {
+    font-style: normal;
+    color: var(--rust);
+    font-weight: 500;
+  }
+
+  .closing-sign {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12px;
+    color: var(--ink-light);
+    letter-spacing: 0.3em;
+    opacity: 0.6;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 48px 0;
+    opacity: 0.3;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: var(--ink); }
+  .divider-dot { width: 4px; height: 4px; background: var(--rust); border-radius: 50%; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .cover { padding: 40px 24px 36px; }
+    .main { padding: 48px 24px 80px; }
+    .pull-quote, .alaya-section { margin: 32px -10px; padding: 32px 24px; }
+    .qualities { grid-template-columns: repeat(2, 1fr); }
+    .opener::before { font-size: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-deco"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+  <div class="cover-circle"></div>
+
+  <div class="cover-content">
+    <p class="cover-label">教育史 · 人工智能 · 自由时间</p>
+    <h1 class="cover-title">
+      闲暇的必需
+      <em>AI时代教育的重新发现</em>
+    </h1>
+    <p class="cover-subtitle">当知识可以被机器快速调用，真正决定一个人长远竞争力的，是那些需要自由时间才能生长的能力</p>
+    <div class="cover-line"></div>
+    <p class="cover-quote">"过去，我们牺牲孩子的闲暇，是为了让他们拥有更好的未来；未来，我们可能必须保护孩子的闲暇，才能让他们真正拥有未来。"</p>
+  </div>
+
+  <div class="cover-footer">
+    <div class="cover-nav">
+      <span>Scholē</span>
+      <span>工业挤压</span>
+      <span>AI反转</span>
+    </div>
+    <div class="cover-scroll">
+      <div class="scroll-line"></div>
+      <span>向下阅读</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Opener -->
+  <div class="opener">
+    <p>如果我们回望教育发展的历史，会发现一个颇有意味的现象：在古希腊人的观念中，闲暇与学习有着天然的联系；而在工业时代以来的现代教育体系中，闲暇却常常被视为一种需要压缩的东西。<em>有趣的是，随着人工智能时代的到来，这种关系可能正在发生一次深刻的反转。</em></p>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">一</span>
+      <h2 class="section-title">
+        <span>The Origin of School</span>
+        希腊人的智慧：学校源于闲暇
+      </h2>
+    </div>
+    <p>希腊人发明了“学校”这个概念，这是一个广为人知的教育史事实。在希腊语中，学校一词源自 scholē，原本有闲暇、自由时间的意思，后来才逐渐发展出讲学、学术讨论和学校等含义。</p>
+    <p>这背后其实蕴含着一种很有意思的教育观念：当一个人暂时摆脱了日常劳作的束缚，拥有了一段自由支配的时间，他便有机会思考、阅读、讨论和探索那些超越眼前生存需要的问题。</p>
+    <p>当然，古希腊的闲暇并不是一种人人平等享有的生活状态，它建立在当时特定的社会分工和阶层结构之上。但它至少提醒了我们一件事：学习有一种超越功利目的的价值，而这种价值需要自由时间作为前提。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 2 -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">二</span>
+      <h2 class="section-title">
+        <span>The Industrial Squeeze</span>
+        工业时代：闲暇成为被压缩的奢侈品
+      </h2>
+    </div>
+    <p>随着工业化社会的到来，教育逐渐承担起了另一种重要使命。工业社会需要大量能够适应社会分工的人才。现代学校教育逐渐形成了以知识传授、技能训练、统一课程和标准化评价为重要特征的体系。教育越来越多地与职业资格、学历和就业机会联系起来。</p>
+    <p>对于普通家庭来说，这种变化有着非常现实的意义。一个家庭愿意投入大量资源供养孩子读书，往往不是因为希望孩子成为一位哲学家，或者拥有多么丰富的精神生活，而是希望教育能够改变孩子的命运，让他将来拥有一份体面的、稳定的工作。</p>
+    <p>在这样的期待之下，孩子的时间自然变得越来越重要。上课、做题、考试、补习、竞赛，每一项安排都需要尽可能产生明确的教育收益。时间被看作一种投资，学习则被理解为一条通往未来就业的路径。</p>
+    
+    <div class="highlight">
+      <p>于是，那些看起来不能直接转化为成绩、学历和竞争优势的时间，就逐渐失去了存在的正当性。孩子读一本与考试无关的书，可能被认为是在浪费时间；花几个小时观察昆虫、研究植物，可能被认为不如多做几道数学题；沉浸在一个自己感兴趣却暂时看不到结果的领域，也很容易被视为不务正业。</p>
+    </div>
+
+    <p>我们并不是不知道闲暇有价值，而是很难在现实的竞争体系中，为闲暇找到一个足够有说服力的位置。对于很多普通家庭而言，牺牲闲暇以换取更好的升学和就业机会，确实是一种理性的选择。工业时代对闲暇的挤压，并不完全是教育观念出了问题，更是当时社会经济结构和人才需求共同作用的结果。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 3 -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">三</span>
+      <h2 class="section-title">
+        <span>The AI Reversal</span>
+        AI时代：闲暇从奢侈品变为必需品
+      </h2>
+    </div>
+    <p>但问题在于，当社会开始发生变化，我们是否还应该沿用过去那套时间分配逻辑？人工智能正在改变很多事情，而其中一项深刻变化，是知识、技能与劳动价值之间的关系。</p>
+    <p>过去，一个人需要花费大量时间学习某个领域的知识，经过长期训练才能掌握某种专业技能。这些知识和技能往往构成了职业竞争力的重要来源。但今天，AI正在让知识获取、信息处理、内容生成以及许多标准化任务的完成变得更加便捷。</p>
+    <p>这并不意味着知识不再重要，也不意味着专业能力将会失去价值。恰恰相反，专业知识仍然是判断、创造和解决复杂问题的重要基础。真正发生变化的是：仅仅拥有知识和熟练执行任务，可能越来越难以构成一个人长期的独特竞争优势。</p>
+
+    <div class="qualities">
+      <div class="quality-card">
+        <span class="quality-icon">🔍</span>
+        <div class="quality-name">提出问题</div>
+        <div class="quality-desc">当机器能快速提供答案，人需要思考什么问题值得提出</div>
+      </div>
+      <div class="quality-card">
+        <span class="quality-icon">🧭</span>
+        <div class="quality-name">理解需求</div>
+        <div class="quality-desc">当机器能完成既定任务，人需要理解任务背后的真实需求</div>
+      </div>
+      <div class="quality-card">
+        <span class="quality-icon">✨</span>
+        <div class="quality-name">创造连接</div>
+        <div class="quality-desc">当知识可被快速调用，人需要建立自己的判断与新路径</div>
+      </div>
+    </div>
+
+    <p>这意味着，未来教育需要更加重视一些过去常常被放在次要位置的能力：一个人是否拥有强烈的好奇心，是否能够主动发现问题，是否有能力独立思考和形成判断，是否能够在一个复杂领域持续深入，是否能在缺少外部监督和即时奖励的情况下，依然保持探索的热情。</p>
+    <p>这些能力有一个共同特点：它们很难通过简单的知识灌输和机械训练获得。真正有生命力的学习，往往不是从外部任务开始的，而是从一个人内心产生的兴趣和问题开始的。</p>
+  </div>
+
+  <!-- Pull Quote -->
+  <div class="pull-quote section" id="pq">
+    <p>也许，闲暇正在从工业时代的<em>奢侈品</em>，变成AI时代教育的一种<em>必需品</em>。核心素养往往需要个体在某个领域里长期、主动而深入地参与——而这需要真正属于自己的时间。</p>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">四</span>
+      <h2 class="section-title">
+        <span>How Interest Grows</span>
+        兴趣如何自然生长：闲暇的土壤
+      </h2>
+    </div>
+    <p>我们不妨想象一个孩子是怎样真正爱上生物学的。最初，他可能只是因为在公园里看到一只奇怪的昆虫，产生了一点好奇。他开始观察它，查阅资料，发现它有特殊的生活习性；接着，他又对其他昆虫产生兴趣，开始拍照、记录、分类；后来，他可能进一步研究生态环境，思考不同物种之间的关系，甚至尝试设计自己的观察实验。</p>
+    <p>这个过程可能持续几个月，也可能持续几年。在最初的阶段，孩子获得的知识可能非常有限。他甚至可能花费几个小时，只为了弄清楚一个很小的问题。但随着时间推移，他开始形成观察能力、信息搜集能力、研究能力、逻辑分析能力，以及面对未知问题时的耐心。</p>
+    <p>他不再只是等待老师告诉他答案，而是开始学会自己提出问题，寻找证据，检验猜想，修正判断。更重要的是，他逐渐建立了与这个领域之间的深层联系。这种联系不是因为考试要求他学习，也不是因为家长许诺了某种奖励，而是因为他真的想弄明白，他真的愿意继续探索。</p>
+
+    <div class="highlight">
+      <p>真正有价值的成长，往往不是靠不断增加学习任务堆积出来的，而是在一个人对某件事情产生深度兴趣之后，通过长期投入自然生长出来的。而闲暇恰恰为这种成长提供了土壤。</p>
+    </div>
+
+    <p>这里所说的闲暇，并不是简单意义上的休息，也不只是做完作业以后用来娱乐的时间。它更接近古希腊 scholē 所蕴含的那种精神自由：一个人暂时摆脱外部任务和功利目标的支配，可以按照自己的兴趣、好奇心和内在节奏，去阅读、思考、观察、探索和创造。</p>
+    <p>它允许孩子把时间投入到一个暂时看不到结果的问题上，允许他反复尝试，允许他走弯路，允许他在一个领域里停留足够长的时间。从效率和短期产出的角度看，这些过程可能并不经济。但从一个人的长远发展来看，它们可能极其重要。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 5: Dark section on intrinsic motivation -->
+  <div class="section alaya-section" id="s5">
+    <div class="section-header">
+      <span class="section-num">五</span>
+      <h2 class="section-title">
+        <span>The Paradox of Drive</span>
+        内驱力的悖论：我们拿走了它生长的时间
+      </h2>
+    </div>
+    <p>今天，内驱力已经成为教育领域非常流行的一个词。但内驱力到底是如何形成的？它往往来自一个人真实的成长体验：我对一件事情产生了兴趣，我想知道更多；我可以自己决定接下来做什么；我愿意投入时间和精力；我在探索中发现自己真的能够理解得更多、做得更好。</p>
+    <p>这种体验会不断强化一个人的自信和主动性。但现实中的很多孩子，恰恰缺少这样的机会。他们每天被课程、作业、考试和各种课外安排填满，时间被切割成一个个明确的任务单元。</p>
+
+    <div class="alaya-cards">
+      <div class="alaya-card">
+        <span class="alaya-card-icon">⏰</span>
+        <div>
+          <div class="alaya-card-title">时间被完全安排</div>
+          <div class="alaya-card-text">早上学什么，下午做什么，晚上完成什么作业，周末参加什么培训，几乎都已经有人替他们安排好了。他们很少有机会认真思考：我究竟对什么感兴趣？</div>
+        </div>
+      </div>
+      <div class="alaya-card">
+        <span class="alaya-card-icon">🎯</span>
+        <div>
+          <div class="alaya-card-title">功利化的思维方式</div>
+          <div class="alaya-card-text">孩子逐渐学会：做一件事情之前，先判断它有没有用；学习一个知识之前，先问它是否会考试；投入一项活动之前，先考虑能不能获得证书、奖项或者其他外部认可。</div>
+        </div>
+      </div>
+      <div class="alaya-card">
+        <span class="alaya-card-icon">🔄</span>
+        <div>
+          <div class="alaya-card-title">教育的悖论</div>
+          <div class="alaya-card-text">我们一方面希望孩子拥有内驱力，另一方面却不断用外部安排替代他们自己的选择；希望孩子有创造力，却又习惯于把所有活动都变成有明确结果的训练。</div>
+        </div>
+      </div>
+    </div>
+
+    <p>久而久之，孩子可能越来越擅长完成任务，却越来越不擅长自主发起任务。我们不能一边拿走孩子自主探索的时间，一边期待他们自然长出自主探索的能力。如果未来社会越来越需要那些能够自主发现问题、持续研究问题的人，那么今天的教育就必须重新审视孩子的时间结构。有时候，教育最重要的改变不是再给孩子增加一门新课程，而是停止占用那些本来可以属于他们自己的时间。</p>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+
+  <!-- Section 6 -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">六</span>
+      <h2 class="section-title">
+        <span>Equity of Leisure</span>
+        闲暇与公平：让自主探索不再是特权
+      </h2>
+    </div>
+    <p>我们谈论闲暇，很容易把它理解成一种家庭教育理念：家长应该少安排一些课程，多给孩子一些自由时间。但如果深入思考，就会发现，闲暇实际上还涉及教育公平。</p>
+    <p>在过去，教育资源的不平等，常常体现为不同家庭能够获得的学校、教师、课程和学习条件不同。到了AI时代，随着知识获取成本的下降，基础知识和学习工具有可能变得更加普及。但这并不意味着教育差距会自然消失。</p>
+    <p>相反，一种新的差距可能逐渐显现：谁拥有更多自主支配的时间？谁有条件长期探索自己感兴趣的领域？谁能够接触丰富的资源，并获得适当的引导？</p>
+
+    <div class="highlight">
+      <p>我们不能忽视，许多普通家庭之所以让孩子不断参加培训、追求分数，并不是因为他们不懂得兴趣培养和自由成长的价值，而是因为他们承担不起不确定性。对于一个需要通过教育改变命运的家庭来说，选择一条明确的升学和就业路径，往往比允许孩子花几年时间探索一项暂时看不到收益的兴趣更加安全。</p>
+    </div>
+
+    <p>因此，如果未来教育真的希望更多孩子拥有自主探索的能力，就不能仅仅把责任交给家长。学校应该提供更加开放的学习空间，社会应该提供更加丰富的公共教育资源，家庭则需要逐步建立起对长期成长的信心。我们需要让普通家庭的孩子也能够接触科学实验、艺术创作、自然观察、技术制作和各种丰富的社会实践。我们要让闲暇不再只是少数优渥家庭才有条件享受的教育特权。</p>
+    <p>从这个意义上说，保护孩子的闲暇，不只是家庭教育的选择，更是未来教育体系需要承担的一项责任。</p>
+  </div>
+
+  <!-- Closing -->
+  <div class="closing section" id="closing">
+    <span class="closing-ornament">✦</span>
+    <p class="closing-text">
+      过去，我们牺牲孩子的闲暇，是为了让他们拥有更好的未来；未来，我们可能必须<em>保护孩子的闲暇</em>，才能让他们真正拥有未来。教育的一种智慧，或许是懂得有些最重要的成长，恰恰发生在那些看起来<em>没有被安排的时间</em>里。
+    </p>
+    <p class="closing-sign">· 闲暇的必需 · AI时代教育的重新发现 ·</p>
+  </div>
+
+</main>
+
+<script>
+  // Intersection Observer 滚动渐入效果
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
